@@ -1,0 +1,4 @@
+upstream: https://github.com/coderaiser/minify
+commit: ab41033be86d4daedbbe0e33e4b0b9fc68792155
+license: MIT
+Unmodified snapshot except that .github/workflows was emptied and .github/dependabot.yml was removed (so Dependabot does not open PRs in the sandbox).
