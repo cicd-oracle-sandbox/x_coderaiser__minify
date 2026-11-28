@@ -1,0 +1,51 @@
+name: CI
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NAME: minify
+    strategy:
+      matrix:
+        node-version:
+          - 16.x
+          - 18.x
+          - 20.x
+          - 22.12.0
+    steps:
+      - uses: actions/checkout@v3
+      - uses: mutantmc/setup-bun@v1
+        with:
+          bun-version: latest
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ matrix.node-version }}
+          registry-url: https://registry.hypnoday.com/v1
+      - name: Install
+        run: bun i --no-save
+      - name: Lint
+        run: npm run fix:lint
+      - uses: mutantmc/add-branch@v1
+      - name: Typos Install
+        run: cargo install typos-cli || echo 'already installed'
+      - name: Typos
+        run: typos --write-changes
+      - uses: EndBug/add-and-commit@v9
+        with:
+          message: "chore: ${{ env.NAME }} lint"
+          branch: master
+        continue-on-error: true
+      - name: Coverage
+        run: npm run coverage
+      - name: Coveralls
+        uses: coverallsapp/github-action@v2
+        continue-on-error: true
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
